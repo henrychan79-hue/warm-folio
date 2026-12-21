@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warm Folio · 第 1 章 核心概念与框架</title>
+<style>
+/* ============================================================================
+ * Warm Folio — Warm Paper Editorial Theme (Reusable Chapter Skin)
+ * Refined v3:
+ *   - Warm cream canvas (#faf9f5), 1px hairline (#e6dfd8),
+ *     single muted coral accent (#cc785c).
+ *   - Harmonious Windows/macOS sans display & body stack (weight 600 headings).
+ *   - Dual-width reading rhythm: 820px prose, 1020px wide tables/mindmap.
+ *   - Non-wrapping math fractions (.frac/.num/.den) & badges (.badge).
+ *   - Minimalist mask-recall mode & interactive slider sandbox styles.
+ * Zero external CDN dependencies — 100% offline friendly.
+ * ============================================================================ */
+
+:root {
+  --primary: #cc785c;
+  --primary-active: #a9583e;
+  --primary-disabled: #e6dfd8;
+  --primary-tint: rgba(204, 120, 92, 0.08);
+  --primary-tint-strong: rgba(204, 120, 92, 0.14);
+
+  --ink: #141413;
+  --body-strong: #252523;
+  --body: #3d3d3a;
+  --muted: #6c6a64;
+  --muted-soft: #8e8b82;
+
+  --hairline: #e6dfd8;
+  --hairline-soft: #ebe6df;
+
+  --canvas: #faf9f5;
+  --surface-soft: #f5f0e8;
+  --surface-card: #efe9de;
+  --surface-cream-strong: #e8e0d2;
+  --surface-dark: #181715;
+  --on-primary: #ffffff;
+  --on-dark: #faf9f5;
+
+  --accent-warn: #9b6b2f;
+  --accent-error: #9c4242;
+  --accent-success: #467353;
+
+  /* Harmonious offline sans typography on Windows & macOS */
+  --font-display: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-math: "Cambria Math", "Times New Roman", Georgia, "Microsoft YaHei", serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-pill: 9999px;
+
+  --reading-width: 820px;
+  --wide-width: 1020px;
+  --shadow-modal: 0 20px 56px rgba(20, 20, 19, 0.14);
+}
+
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--body);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-soft);
+  color: var(--body-strong);
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--hairline-soft);
+}
+
+strong {
+  font-weight: 600;
+  color: var(--body-strong);
+}
+
+/* Minimal Sticky Top Navigation */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(250, 249, 245, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hairline);
+}
+.topbar-inner {
+  max-width: var(--wide-width);
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  overflow-x: auto;
+}
+.brand {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand span {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.nav-links {
+  display: flex;
+  gap: 2px;
+  white-space: nowrap;
+}
+.nav-links a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 9px;
+  border-radius: var(--r-sm);
+  transition: color 0.15s, background 0.15s;
+}
+.nav-links a:hover {
+  color: var(--ink);
+  background: var(--surface-soft);
+}
+
+/* Dual-Width Editorial Container */
+.container {
+  max-width: var(--wide-width);
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+
+/* Narrow 820px reading column for prose, hero, concepts, pitfalls, practice, footer */
+.hero,
+.section-card,
+footer {
+  max-width: var(--reading-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Wide 1020px containers exclusively for Mindmap & Formula Tables */
+.section-card.section-wide {
+  max-width: var(--wide-width);
+}
+
+/* Hero Masthead (minimalist, no pill clutter) */
+.hero {
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 0 34px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+.hero-meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary-active);
+  letter-spacing: 0.02em;
+  margin: 0 0 18px;
+}
+.hero p {
+  margin: 0;
+  font-size: 14.8px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+.hero p strong { color: var(--body-strong); }
+
+/* Sections */
+.section-card {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 44px 0 8px;
+  margin-top: 38px;
+}
+#mindmap.section-card {
+  border-top: none;
+  padding-top: 30px;
+  margin-top: 0;
+}
+.section-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.section-head-row h2 { margin-bottom: 0; }
+.section-card h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 22px;
+  padding: 0;
+  border: none;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.sec-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary);
+  letter-spacing: 0.04em;
+}
+.section-card h3 {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 30px 0 12px;
+  letter-spacing: -0.01em;
+}
+.section-card > p {
+  margin: 0 0 14px;
+  color: var(--body);
+}
+
+/* Badges — never wrap onto a second line */
+.badge {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  vertical-align: middle;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--hairline);
+  background: var(--surface-soft);
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-sup {
+  background: transparent;
+  color: var(--primary-active);
+  border-color: rgba(169, 88, 62, 0.35);
+}
+.badge-rev {
+  background: transparent;
+  color: var(--accent-success);
+  border-color: rgba(70, 115, 83, 0.35);
+}
+.badge-demo {
+  background: transparent;
+  color: var(--accent-error);
+  border-color: rgba(156, 66, 66, 0.35);
+}
+.badge-scene {
+  background: var(--surface-soft);
+  color: var(--body);
+  border-color: var(--hairline);
+}
+
+/* Restrained Callouts */
+.callout {
+  background: var(--surface-soft);
+  border: none;
+  border-left: 2px solid var(--hairline);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  padding: 13px 18px;
+  margin: 18px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--body);
+}
+.callout p { margin: 4px 0; }
+.callout ul { margin: 6px 0 2px 18px; padding: 0; }
+.callout li { margin: 4px 0; }
+.callout-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-right: 4px;
+}
+.callout-idea { border-left-color: var(--muted); }
+.callout-key  { border-left-color: var(--primary); }
+.callout-warn { border-left-color: var(--accent-warn); }
+
+/* Editorial Ledger Tables */
+.table-wrap {
+  overflow-x: auto;
+  margin: 14px 0 26px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
+  background: transparent;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.8px;
+  line-height: 1.65;
+  background: transparent;
+}
+th {
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+  text-align: left;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--hairline-soft);
+  vertical-align: middle;
+  color: var(--body);
+}
+tbody tr:last-child td { border-bottom: none; }
+.center { text-align: center; }
+.stars {
+  color: var(--primary);
+  font-size: 12px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+/* Formula Hint & Controls */
+.formula-hint {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--surface-soft);
+  color: var(--body);
+  border: 1px solid var(--hairline);
+  border-left: 2px solid var(--primary);
+  padding: 10px 15px;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  font-size: 13.5px;
+  margin-bottom: 18px;
+}
+.formula-hint-tag {
+  font-weight: 600;
+  color: var(--primary-active);
+  white-space: nowrap;
+}
+.btn-mask {
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+  color: var(--body-strong);
+  padding: 6px 14px;
+  border-radius: var(--r-md);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.14s, background 0.14s, color 0.14s;
+}
+.btn-mask:hover {
+  border-color: var(--primary);
+  color: var(--primary-active);
+}
+.btn-mask.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.mask-status {
+  display: none;
+  font-size: 12.5px;
+  color: var(--primary-active);
+  margin: -10px 0 14px;
+}
+#formulas.mask-on .mask-status { display: block; }
+
+/* Clickable Formula Rows */
+.formula-row {
+  cursor: pointer;
+  transition: background 0.14s, box-shadow 0.14s;
+}
+.formula-row:hover,
+.formula-row:focus-visible {
+  background: var(--primary-tint);
+  outline: none;
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+.formula-row .col-name {
+  min-width: 175px;
+  white-space: nowrap;
+}
+.formula-row .fname {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.click-pill {
+  display: block;
+  width: fit-content;
+  margin-top: 3px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 1px solid transparent;
+  transition: color 0.14s, border-color 0.14s;
+}
+.formula-row:hover .click-pill,
+.formula-row:focus-visible .click-pill {
+  color: var(--primary-active);
+  border-bottom-color: var(--primary);
+}
+.col-formula {
+  min-width: 245px;
+  font-size: 14.8px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.col-alt {
+  min-width: 235px;
+  font-size: 13.4px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.col-desc {
+  color: var(--muted);
+  font-size: 13.2px;
+  min-width: 220px;
+}
+
+/* Masked Formula Recall State */
+#formulas.mask-on .formula-row td.col-formula,
+#formulas.mask-on .formula-row td.col-alt {
+  position: relative;
+  cursor: help;
+}
+#formulas.mask-on .formula-row td.col-formula .m,
+#formulas.mask-on .formula-row td.col-alt .m {
+  filter: blur(7px);
+  opacity: 0.4;
+  user-select: none;
+  transition: filter 0.18s ease, opacity 0.18s ease;
+}
+#formulas.mask-on .formula-row td.revealed .m {
+  filter: none;
+  opacity: 1;
+  user-select: text;
+}
+#formulas.mask-on .formula-row td.col-formula:not(.revealed)::after,
+#formulas.mask-on .formula-row td.col-alt:not(.revealed)::after {
+  content: "点击揭晓";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  background: rgba(250, 249, 245, 0.88);
+  border: 1px solid var(--hairline);
+  padding: 1px 7px;
+  border-radius: var(--r-xs);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Pure HTML/CSS Math Typography — non-wrapping fractions! */
+.m {
+  font-family: var(--font-math);
+  font-size: 1.04em;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.m i { font-style: italic; }
+.m-block {
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: 14px 18px;
+  margin: 16px 0;
+  text-align: center;
+  overflow-x: auto;
+  font-family: var(--font-math);
+  font-size: 16px;
+  color: var(--ink);
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.frac .num {
+  border-bottom: 1.2px solid currentColor;
+  padding: 0 6px 2px;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+.frac .den {
+  padding: 2px 6px 0;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+.paren {
+  font-size: 1.45em;
+  vertical-align: middle;
+  font-weight: 300;
+  line-height: 1;
+}
+.sqrt {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.sqrt-sym {
+  font-size: 1.5em;
+  line-height: 1;
+  margin-right: 1px;
+  transform: translateY(1px);
+}
+.radicand {
+  border-top: 1.2px solid currentColor;
+  padding: 2px 5px 0 3px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.sum-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.sum-op {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  margin-right: 2px;
+}
+.sum-hi, .sum-lo { font-size: 0.65em; }
+.sum-sym { font-size: 1.35em; line-height: 0.95; }
+
+/* Lightweight Tree-List Mindmap (no pill tag wall) */
+.mindmap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-top: 8px;
+}
+.mm-root {
+  grid-column: 1 / -1;
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--primary);
+  color: var(--ink);
+  padding: 11px 18px;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+}
+.mm-branch {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--hairline);
+  padding: 14px 0 0;
+}
+.mm-branch-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.mm-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.mm-group {
+  margin-bottom: 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--hairline);
+}
+.mm-group:last-child { margin-bottom: 0; }
+.mm-gname {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--body-strong);
+  margin-bottom: 4px;
+}
+.mm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mm-list li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 13.2px;
+  line-height: 1.72;
+  color: var(--muted);
+}
+.mm-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0.65;
+}
+
+/* Interactive Slider Sandbox */
+.sandbox {
+  margin-top: 28px;
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 20px 22px;
+}
+.sandbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+.sandbox-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sandbox-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.seg-toggle {
+  display: inline-flex;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--canvas);
+  padding: 2px;
+}
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+.seg-btn.active {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.sandbox-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.ctrl-item label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--body);
+  margin-bottom: 8px;
+}
+.ctrl-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ctrl-item input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.sandbox-results {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.res-box {
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: 11px 12px;
+}
+.res-box.res-accent {
+  border-color: rgba(204, 120, 92, 0.45);
+}
+.res-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.res-num {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.res-note {
+  font-size: 11.2px;
+  color: var(--primary-active);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.sandbox-footnote {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted-soft);
+  line-height: 1.65;
+}
+
+/* Embedded Figures */
+figure {
+  margin: 26px 0;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  text-align: center;
+}
+figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--r-sm);
+  display: block;
+  margin: 0 auto;
+}
+figcaption {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--muted-soft);
+}
+
+/* SVG Flowchart Container */
+.svg-wrap {
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: 14px;
+}
+.svg-wrap svg {
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Practice Questions & Collapsible Answer Panels */
+.practice-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hairline-soft);
+}
+.btn-sm {
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+  color: var(--body-strong);
+  padding: 5px 12px;
+  border-radius: var(--r-md);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.btn-sm:hover {
+  border-color: var(--primary);
+  color: var(--primary-active);
+  background: var(--primary-tint);
+}
+.q-card {
+  border: none;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
+  background: transparent;
+  padding: 20px 0 24px;
+  margin: 0;
+}
+.q-card:last-child { border-bottom: none; }
+.q-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 10px;
+  font-size: 14.5px;
+}
+.q-stem {
+  margin: 6px 0;
+  font-size: 14.8px;
+  line-height: 1.82;
+  color: var(--body-strong);
+}
+.q-opts {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 6px 0 10px;
+}
+.q-meta {
+  background: transparent;
+  border: none;
+  border-left: 2px solid var(--hairline);
+  padding: 4px 0 4px 12px;
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 10px 0 14px;
+}
+.q-meta div { margin: 2px 0; }
+
+details.ans-box {
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+details.ans-box summary {
+  cursor: pointer;
+  padding: 9px 14px;
+  background: transparent;
+  color: var(--body-strong);
+  font-weight: 500;
+  font-size: 13.5px;
+  list-style: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.14s, color 0.14s;
+}
+details.ans-box summary:hover {
+  background: var(--surface-card);
+  color: var(--ink);
+}
+details.ans-box summary::-webkit-details-marker { display: none; }
+details.ans-box summary::after {
+  content: "展开";
+  font-size: 12px;
+  color: var(--primary-active);
+  font-weight: 500;
+}
+details.ans-box[open] summary::after { content: "收起"; }
+.ans-body {
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.8;
+  border-top: 1px solid var(--hairline);
+  background: #ffffff;
+}
+.ans-body .m-block {
+  background: var(--canvas);
+  border-color: var(--hairline);
+}
+.ans-pill {
+  display: inline-block;
+  background: transparent;
+  color: var(--primary-active);
+  border: 1px solid rgba(169, 88, 62, 0.35);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 2px 10px;
+  border-radius: var(--r-xs);
+  margin-bottom: 10px;
+}
+
+/* Minimal Paper Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(20, 20, 19, 0.42);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.modal-overlay.open {
+  display: flex;
+  animation: fadeIn 0.15s ease-out;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-dialog {
+  background: var(--canvas);
+  width: 100%;
+  max-width: 650px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-modal);
+  border: 1px solid var(--hairline);
+  animation: popIn 0.16s ease-out;
+}
+@keyframes popIn {
+  from { transform: translateY(8px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.modal-header {
+  position: sticky;
+  top: 0;
+  background: var(--canvas);
+  padding: 22px 26px 16px;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 2;
+}
+.modal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.modal-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+}
+.modal-close {
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--muted);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-pill);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.14s, border-color 0.14s, background 0.14s;
+}
+.modal-close:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: var(--surface-soft);
+}
+.modal-body { padding: 22px 26px 24px; }
+.modal-formula {
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: 16px 18px;
+  text-align: center;
+  margin-bottom: 18px;
+  font-size: 17.5px;
+  overflow-x: auto;
+}
+.modal-q {
+  background: #ffffff;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: 15px 18px;
+  margin-bottom: 14px;
+  font-size: 15px;
+  line-height: 1.82;
+  color: var(--body-strong);
+}
+.modal-givens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.given-chip {
+  font-size: 12.5px;
+  padding: 3px 10px;
+  border-radius: var(--r-xs);
+  background: var(--surface-soft);
+  color: var(--body);
+  border: 1px solid var(--hairline);
+}
+.btn-toggle-sol {
+  width: 100%;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
+}
+.btn-toggle-sol:hover {
+  background: var(--primary-active);
+  border-color: var(--primary-active);
+}
+.modal-solution {
+  display: none;
+  margin-top: 16px;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--primary);
+  background: #ffffff;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  padding: 16px 18px;
+}
+.modal-solution.show { display: block; }
+.step-item {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline-soft);
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--body);
+}
+.step-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.final-ans {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--surface-soft);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.modal-tip {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-left: 2px solid var(--muted);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.modal-footer {
+  padding: 14px 26px 18px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.nav-fbtn {
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+  color: var(--body-strong);
+  padding: 6px 12px;
+  border-radius: var(--r-md);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.14s, color 0.14s;
+}
+.nav-fbtn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary-active);
+}
+.nav-fbtn:disabled { opacity: 0.38; cursor: not-allowed; }
+.modal-hint-kbd { font-size: 12px; color: var(--muted-soft); }
+
+/* Editorial Footer */
+footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
+  text-align: left;
+  font-size: 12.8px;
+  color: var(--muted);
+  line-height: 1.85;
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .sandbox-results { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 720px) {
+  .container { padding: 32px 18px 64px; }
+  .topbar-inner { padding: 10px 16px; }
+  .hero h1 { font-size: 24px; }
+  .section-card { padding: 34px 0 4px; margin-top: 28px; }
+  .section-card h2 { font-size: 20px; }
+  .mindmap-grid { grid-template-columns: 1fr; }
+  .sandbox-controls { grid-template-columns: 1fr; gap: 14px; }
+  .modal-header { padding: 18px 18px 14px; }
+  .modal-body { padding: 18px; }
+  .modal-footer { padding: 12px 18px 16px; }
+}
+
+.sandbox-svg-wrap {
+  margin-top: 16px;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  padding: 12px 14px 8px;
+}
+.sandbox-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* === QB-INJECT-STYLE-START === */
+/* Dual-Tab Switcher in Sticky Topbar */
+.qb-topbar-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface-soft, #f5f0e8);
+  border: 1px solid var(--hairline, #e6dfd8);
+  border-radius: 8px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.qb-tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted, #6c6a64);
+  font-family: var(--font-body, "Microsoft YaHei", sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, color 0.14s;
+}
+.qb-tab-btn:hover { color: var(--ink, #141413); }
+.qb-tab-btn.active {
+  background: var(--canvas, #faf9f5);
+  color: var(--ink, #141413);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.06);
+}
+.qb-tab-count {
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  color: var(--primary-active, #a9583e);
+  margin-left: 3px;
+}
+body.mode-qb .topbar .nav-links { display: none; }
+body.mode-qb #tabPanelNotes { display: none; }
+#tabPanelQB { display: none; }
+body.mode-qb #tabPanelQB { display: block; }
+
+.qb-container {
+  max-width: var(--reading-width, 820px);
+  margin: 0 auto;
+  padding: 36px 24px 80px;
+}
+.qb-header {
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--hairline, #e6dfd8);
+}
+.qb-header h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-display, "Microsoft YaHei", sans-serif);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink, #141413);
+}
+.qb-subtitle { font-size: 13.5px; color: var(--muted, #6c6a64); }
+
+.qb-controls {
+  background: var(--surface-soft, #f5f0e8);
+  border: 1px solid var(--hairline, #e6dfd8);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+.qb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qb-row + .qb-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline, #e6dfd8);
+}
+.qb-filter-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.qb-chip {
+  border: 1px solid var(--hairline, #e6dfd8);
+  background: var(--canvas, #faf9f5);
+  color: var(--body, #3d3d3a);
+  font-family: var(--font-body, "Microsoft YaHei", sans-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s;
+}
+.qb-chip:hover { border-color: var(--primary, #cc785c); color: var(--primary-active, #a9583e); }
+.qb-chip.active { background: var(--ink, #141413); border-color: var(--ink, #141413); color: var(--canvas, #faf9f5); }
+.qb-chip.chip-accent.active { background: var(--primary, #cc785c); border-color: var(--primary, #cc785c); color: #ffffff; }
+.qb-chip.chip-rev.active { background: var(--accent-success, #467353); border-color: var(--accent-success, #467353); color: #ffffff; }
+.qb-mode-toggle {
+  display: inline-flex;
+  border: 1px solid var(--hairline, #e6dfd8);
+  border-radius: 8px;
+  background: var(--canvas, #faf9f5);
+  padding: 2px;
+  flex-shrink: 0;
+}
+.qb-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted, #6c6a64);
+  font-family: var(--font-body, "Microsoft YaHei", sans-serif);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 4px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qb-mode-btn.active { background: var(--primary, #cc785c); color: #ffffff; }
+.qb-stats-line { font-size: 13px; color: var(--body, #3d3d3a); font-variant-numeric: tabular-nums; }
+.qb-stats-line strong { color: var(--ink, #141413); font-weight: 600; }
+.qb-reset-btn {
+  border: 1px solid var(--hairline, #e6dfd8);
+  background: transparent;
+  color: var(--muted, #6c6a64);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qb-reset-btn:hover { border-color: var(--accent-error, #9c4242); color: var(--accent-error, #9c4242); }
+
+.qb-card { border-bottom: 1px solid var(--hairline, #e6dfd8); padding: 22px 0 24px; }
+.qb-card:last-child { border-bottom: none; }
+.qb-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.qb-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.qb-qid { font-family: var(--font-mono, monospace); font-size: 13px; font-weight: 600; color: var(--ink, #141413); }
+.qb-review-btn {
+  border: 1px solid var(--hairline, #e6dfd8);
+  background: transparent;
+  color: var(--muted, #6c6a64);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s;
+}
+.qb-review-btn:hover { border-color: var(--primary, #cc785c); color: var(--primary-active, #a9583e); }
+.qb-review-btn.flagged {
+  background: rgba(204, 120, 92, 0.12);
+  border-color: var(--primary, #cc785c);
+  color: var(--primary-active, #a9583e);
+  font-weight: 600;
+}
+.qb-stem { font-size: 15px; line-height: 1.82; color: var(--body-strong, #252523); margin-bottom: 12px; }
+
+.qb-options { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+.qb-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--hairline, #e6dfd8);
+  background: #ffffff;
+  color: var(--body, #3d3d3a);
+  font-family: var(--font-body, "Microsoft YaHei", sans-serif);
+  font-size: 14.2px;
+  line-height: 1.6;
+  padding: 9px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.qb-opt:hover:not(:disabled) { border-color: var(--primary, #cc785c); background: var(--primary-tint, rgba(204, 120, 92, 0.06)); }
+.qb-opt-key { font-family: var(--font-mono, monospace); font-size: 12.5px; font-weight: 600; color: var(--muted, #6c6a64); min-width: 18px; flex-shrink: 0; padding-top: 1px; }
+.qb-opt.selected { border-color: var(--primary, #cc785c); background: var(--primary-tint, rgba(204, 120, 92, 0.08)); color: var(--ink, #141413); }
+.qb-opt.selected .qb-opt-key { color: var(--primary-active, #a9583e); }
+.qb-opt.correct { border-color: #467353; background: #f2f7f3; color: #1f3d28; }
+.qb-opt.correct .qb-opt-key { color: #467353; }
+.qb-opt.wrong { border-color: #9c4242; background: #fbf3f3; color: #5e2222; }
+.qb-opt.wrong .qb-opt-key { color: #9c4242; }
+.qb-opt:disabled { cursor: default; }
+
+.qb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.qb-btn-primary {
+  border: 1px solid var(--primary, #cc785c);
+  background: var(--primary, #cc785c);
+  color: #ffffff;
+  font-family: var(--font-body, "Microsoft YaHei", sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.qb-btn-primary:hover { background: var(--primary-active, #a9583e); border-color: var(--primary-active, #a9583e); }
+.qb-btn-sub {
+  border: 1px solid var(--hairline, #e6dfd8);
+  background: var(--canvas, #faf9f5);
+  color: var(--body-strong, #252523);
+  font-family: var(--font-body, "Microsoft YaHei", sans-serif);
+  font-size: 12.8px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.qb-btn-sub:hover { border-color: var(--primary, #cc785c); color: var(--primary-active, #a9583e); }
+.qb-btn-sub.active-ok { background: #f2f7f3; border-color: #467353; color: #2c5238; }
+.qb-btn-sub.active-bad { background: rgba(204, 120, 92, 0.12); border-color: var(--primary, #cc785c); color: var(--primary-active, #a9583e); }
+
+.qb-feedback {
+  display: none;
+  margin-top: 10px;
+  border: 1px solid var(--hairline, #e6dfd8);
+  border-left: 3px solid var(--muted, #6c6a64);
+  background: var(--surface-soft, #f5f0e8);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 15px;
+  font-size: 13.8px;
+  line-height: 1.78;
+  color: var(--body, #3d3d3a);
+}
+.qb-feedback.show { display: block; }
+.qb-feedback.ok { border-left-color: #467353; }
+.qb-feedback.bad { border-left-color: #9c4242; }
+.qb-ans-line { font-weight: 600; color: var(--ink, #141413); margin-bottom: 5px; }
+.qb-verdict-ok { color: #467353; margin-right: 8px; }
+.qb-verdict-bad { color: #9c4242; margin-right: 8px; }
+.qb-empty {
+  text-align: center;
+  padding: 44px 16px;
+  color: var(--muted, #6c6a64);
+  font-size: 14px;
+  border: 1px dashed var(--hairline, #e6dfd8);
+  border-radius: 10px;
+  background: var(--surface-soft, #f5f0e8);
+}
+
+@media (max-width: 720px) {
+  .qb-container { padding: 24px 16px 64px; }
+  .qb-tab-btn { padding: 4px 8px; font-size: 12px; }
+}
+/* === QB-INJECT-STYLE-END === */
+
+/* wf-back-index */
+.topbar-inner { gap: 12px; }
+.topbar-inner .brand { margin-right: auto; flex-shrink: 0; white-space: nowrap; }
+.back-index-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 4px 12px 4px 0;
+  border-right: 1px solid var(--hairline);
+  transition: color 0.16s ease;
+}
+.back-index-link:hover { color: var(--primary); }
+.topbar .nav-links { gap: 1px; }
+.topbar .nav-links a { padding: 5px 6px; }
+@media (max-width: 720px) {
+  .topbar-inner { gap: 8px; padding: 10px 12px; }
+  .topbar-inner .brand { font-size: 12.5px; }
+  .back-index-link { font-size: 12px; padding: 3px 8px 3px 0; }
+}
+@media print {
+  .back-index-link { display: none !important; }
+}
+
+/* wf-sig-author */
+.cf-sig {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--muted-soft, #8e8b82);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+footer.cf-sig-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+footer.cf-sig-footer .cf-footer-copy { flex: 1 1 380px; min-width: 0; }
+.cf-sig-colophon { font-size: 13.5px; opacity: 0.85; margin-left: auto; line-height: 1.85; }
+@media print {
+  footer.cf-sig-footer { display: flex !important; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .cf-sig-colophon { display: inline !important; opacity: 1 !important; color: #666666 !important; }
+}
+</style>
+<meta name="author" content="Beria">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="back-index-link" data-wf-back="index" href="../index.html" title="返回总目录">← 目录</a>
+    <div class="brand">Warm Folio · <span>第 1 章</span></div>
+    <!-- === QB-INJECT-TABS-START === -->
+    <div class="qb-topbar-tabs" role="tablist" aria-label="视图切换">
+      <button type="button" class="qb-tab-btn active" id="qbTabNotesBtn" role="tab" aria-selected="true">精讲笔记</button>
+      <button type="button" class="qb-tab-btn" id="qbTabBankBtn" role="tab" aria-selected="false">全量题库<span class="qb-tab-count">(5)</span></button>
+    </div>
+    <!-- === QB-INJECT-TABS-END === -->
+    <nav class="nav-links" aria-label="章节导航">
+      <a href="#mindmap">鸟瞰</a>
+      <a href="#concepts">核心概念</a>
+      <a href="#formulas">公式速查</a>
+      <a href="#practice">练习自测</a>
+    </nav>
+  </div>
+</header>
+
+<div id="tabPanelNotes">
+<main class="container">
+  <section class="hero">
+    <h1>第 1 章 · 核心概念与框架</h1>
+    <div class="hero-meta">Foundations · 示例精讲页 · 4 条可点击公式弹窗 + 增长对比试算沙盒 + 5 道演示题</div>
+    <p>本页展示 <strong>Warm Folio</strong> 单章复习页的完整交互能力：轻量树状鸟瞰、细竖线重点块、纯 HTML/CSS 分式公式表（带「遮盖公式自测」与弹窗演示题）、固定坐标轴的内联 SVG 试算沙盒，以及顶栏可切换的离线双 Tab 刷题引擎。</p>
+  </section>
+
+  <section id="mindmap" class="section-card section-wide">
+    <h2><span class="sec-num">00</span>章节鸟瞰</h2>
+    <div class="mindmap-grid">
+      <div class="mm-root">核心概念与框架（Foundations）</div>
+      <div class="mm-branch">
+        <div class="mm-branch-title"><span>一、概念与分类</span><span class="mm-count">2 组要点</span></div>
+        <div class="mm-group">
+          <div class="mm-gname">抽象与建模</div>
+          <ul class="mm-list">
+            <li>保留关键变量与关系，舍弃次要噪声</li>
+            <li>用清晰边界区分定义、假设与推论</li>
+          </ul>
+        </div>
+        <div class="mm-group">
+          <div class="mm-gname">逻辑表述</div>
+          <ul class="mm-list">
+            <li>充分条件：A 推出 B（A → B）</li>
+            <li>必要条件：B 缺 A 不可（A ← B）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mm-branch">
+        <div class="mm-branch-title"><span>二、量化直觉</span><span class="mm-count">2 组要点</span></div>
+        <div class="mm-group">
+          <div class="mm-gname">集中与离散</div>
+          <ul class="mm-list">
+            <li>算术平均 vs 加权平均</li>
+            <li>跨量纲比较离散度用变异系数 CV</li>
+          </ul>
+        </div>
+        <div class="mm-group">
+          <div class="mm-gname">增长模型</div>
+          <ul class="mm-list">
+            <li>线性增长：每期等差增加</li>
+            <li>指数增长：每期按固定比例放大</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="concepts" class="section-card">
+    <h2><span class="sec-num">01</span>核心概念与对比</h2>
+    <div class="callout callout-idea">
+      <span class="callout-title">人话理解：</span>好的抽象模型就像地铁线路图——它故意忽略真实街道的弯曲与距离，只保留“哪一站能换乘、哪条线连通”，反而让人一眼找到路径。
+    </div>
+    <div class="callout callout-warn">
+      <span class="callout-title">常见误区：</span>比较两组单位不同或均值悬殊的数据波动时，不要直接拿标准差比大小，应改用无量纲的变异系数 <span class="m">CV = σ / μ</span>（详见右侧「全量题库」Q3 示例修订）。
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>维度</th><th>线性增长（Linear）</th><th>指数增长（Exponential）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>每期变化</strong></td><td>固定增量 <em>d</em></td><td>固定比例 <em>r</em></td></tr>
+          <tr><td><strong>曲线形态</strong></td><td>斜率恒定的直线</td><td>上凸加速曲线</td></tr>
+          <tr><td><strong>长期主导</strong></td><td>前期可能领先</td><td>足够长周期后必然反超</td></tr>
+          <tr><td><strong>典型场景</strong></td><td>恒速打卡、固定产量</td><td>细胞分裂、复式累积</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sandbox" id="growthSandbox">
+      <div class="sandbox-head">
+        <div>
+          <div class="sandbox-title">线性 vs 指数增长试算沙盒（固定坐标轴内联 SVG）</div>
+          <div class="sandbox-sub">拖动参数实时重绘曲线，虚线为默认基准曲线（y₀ = 100, r = 10%, t = 10）</div>
+        </div>
+      </div>
+      <div class="sandbox-controls">
+        <div class="ctrl-item">
+          <label for="sbY0"><span>初始值 <em>y₀</em></span><span class="ctrl-val" id="sbY0Val">100</span></label>
+          <input type="range" id="sbY0" min="50" max="200" step="10" value="100">
+        </div>
+        <div class="ctrl-item">
+          <label for="sbR"><span>增长率 <em>r</em></span><span class="ctrl-val" id="sbRVal">10%</span></label>
+          <input type="range" id="sbR" min="2" max="20" step="1" value="10">
+        </div>
+        <div class="ctrl-item">
+          <label for="sbT"><span>期数 <em>t</em></span><span class="ctrl-val" id="sbTVal">10</span></label>
+          <input type="range" id="sbT" min="2" max="15" step="1" value="10">
+        </div>
+      </div>
+      <div class="sandbox-results">
+        <div class="res-box"><div class="res-label">线性终值</div><div class="res-num" id="sbLin">200.00</div></div>
+        <div class="res-box res-accent"><div class="res-label">指数终值</div><div class="res-num" id="sbExp">259.37</div></div>
+        <div class="res-box"><div class="res-label">两者差额</div><div class="res-num" id="sbDiff">+59.37</div><div class="res-note">指数 − 线性</div></div>
+        <div class="res-box"><div class="res-label">放大倍数</div><div class="res-num" id="sbMult">2.59×</div><div class="res-note">指数 / 初始值</div></div>
+      </div>
+      <div class="sandbox-svg-wrap">
+        <svg viewBox="0 0 640 210" aria-label="线性与指数增长曲线对比">
+          <defs>
+            <clipPath id="sbPlotClip"><rect x="52" y="14" width="564" height="162"/></clipPath>
+          </defs>
+          <g stroke="#e6dfd8" stroke-width="1">
+            <line x1="52" y1="176" x2="616" y2="176"/>
+            <line x1="52" y1="122" x2="616" y2="122" stroke-dasharray="3 4"/>
+            <line x1="52" y1="68" x2="616" y2="68" stroke-dasharray="3 4"/>
+            <line x1="52" y1="14" x2="616" y2="14" stroke-dasharray="3 4"/>
+            <line x1="52" y1="14" x2="52" y2="176"/>
+          </g>
+          <g font-family="Consolas, monospace" font-size="11" fill="#8e8b82" text-anchor="end">
+            <text x="46" y="180">0</text>
+            <text x="46" y="126">400</text>
+            <text x="46" y="72">800</text>
+            <text x="46" y="18">1200</text>
+          </g>
+          <g font-family="Consolas, monospace" font-size="11" fill="#8e8b82" text-anchor="middle">
+            <text x="52" y="196">t=0</text>
+            <text x="240" y="196">t=5</text>
+            <text x="428" y="196">t=10</text>
+            <text x="616" y="196">t=15</text>
+          </g>
+          <g clip-path="url(#sbPlotClip)">
+            <path id="sbBasePath" fill="none" stroke="#c8beb2" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <path id="sbLinPath" fill="none" stroke="#467353" stroke-width="2.2"/>
+            <path id="sbExpPath" fill="none" stroke="#cc785c" stroke-width="2.4"/>
+            <circle id="sbLinDot" r="4" fill="#467353"/>
+            <circle id="sbExpDot" r="4.5" fill="#cc785c"/>
+          </g>
+          <g font-family="Microsoft YaHei, sans-serif" font-size="11.5" fill="#6c6a64">
+            <line x1="66" y1="26" x2="86" y2="26" stroke="#cc785c" stroke-width="2.4"/>
+            <text x="92" y="30">指数增长</text>
+            <line x1="158" y1="26" x2="178" y2="26" stroke="#467353" stroke-width="2.2"/>
+            <text x="184" y="30">线性增长</text>
+            <line x1="250" y1="26" x2="270" y2="26" stroke="#c8beb2" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="276" y="30">基准曲线</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="formulas" class="section-card section-wide">
+    <div class="section-head-row">
+      <h2><span class="sec-num">02</span>通用公式速查表</h2>
+      <button type="button" class="btn-mask" id="btnMaskToggle">遮盖公式自测</button>
+    </div>
+    <div class="formula-hint">
+      <span class="formula-hint-tag">交互提示</span>
+      <span>点击任意公式行可弹出 <strong>[自编演示题]</strong> 窗口（含可折叠分步解析）；开启「遮盖公式自测」后可单击模糊格逐个揭晓。</span>
+    </div>
+    <div class="mask-status">已开启遮盖模式：单击模糊单元格揭晓核对，点击行首名称仍可打开演示题弹窗。</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>名称</th><th>标准公式</th><th>等价变形 / 记号</th><th>适用场景</th></tr>
+        </thead>
+        <tbody>
+          <tr class="formula-row" tabindex="0" data-idx="0">
+            <td class="col-name"><span class="fname">算术平均值</span><span class="click-pill">查看例题</span></td>
+            <td class="col-formula"><span class="m"><em>x&#772;</em> = <span class="frac"><span class="num"><em>x</em><sub>1</sub> + <em>x</em><sub>2</sub> + … + <em>x</em><sub>n</sub></span><span class="den"><em>n</em></span></span></span></td>
+            <td class="col-alt"><span class="m">∑<em>x</em><sub>i</sub> = <em>n</em> · <em>x&#772;</em></span></td>
+            <td class="col-desc">各样本权重相等时的中心位置</td>
+          </tr>
+          <tr class="formula-row" tabindex="0" data-idx="1">
+            <td class="col-name"><span class="fname">加权平均值</span><span class="click-pill">查看例题</span></td>
+            <td class="col-formula"><span class="m"><em>x&#772;</em><sub>w</sub> = <span class="frac"><span class="num">∑(<em>w</em><sub>i</sub> · <em>x</em><sub>i</sub>)</span><span class="den">∑<em>w</em><sub>i</sub></span></span></span></td>
+            <td class="col-alt"><span class="m">若 ∑<em>w</em><sub>i</sub> = 1，则 <em>x&#772;</em><sub>w</sub> = ∑<em>w</em><sub>i</sub><em>x</em><sub>i</sub></span></td>
+            <td class="col-desc">各分项占比或重要度不同</td>
+          </tr>
+          <tr class="formula-row" tabindex="0" data-idx="2">
+            <td class="col-name"><span class="fname">变异系数 <span class="badge badge-sup">[补全]</span></span><span class="click-pill">查看例题</span></td>
+            <td class="col-formula"><span class="m">CV = <span class="frac"><span class="num"><em>σ</em></span><span class="den"><em>μ</em></span></span></span></td>
+            <td class="col-alt"><span class="m"><em>σ</em> = CV · <em>μ</em></span></td>
+            <td class="col-desc">跨量纲或均值不同时的相对离散度</td>
+          </tr>
+          <tr class="formula-row" tabindex="0" data-idx="3">
+            <td class="col-name"><span class="fname">指数增长终值</span><span class="click-pill">查看例题</span></td>
+            <td class="col-formula"><span class="m"><em>y</em><sub>t</sub> = <em>y</em><sub>0</sub> · (1 + <em>r</em>)<sup><em>t</em></sup></span></td>
+            <td class="col-alt"><span class="m"><em>y</em><sub>0</sub> = <span class="frac"><span class="num"><em>y</em><sub>t</sub></span><span class="den">(1 + <em>r</em>)<sup><em>t</em></sup></span></span></span></td>
+            <td class="col-desc">每期按固定比例连续累积变化</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="practice" class="section-card">
+    <h2><span class="sec-num">03</span>折叠自测示例</h2>
+    <div class="q-card">
+      <div class="q-head"><span>示例 1</span><span class="badge badge-scene">计算</span></div>
+      <p class="q-stem">某学习小组 4 次小测成绩分别为 80、84、88、92，求算术平均分。</p>
+      <details class="ans-box">
+        <summary>点击核对答案与解析</summary>
+        <div class="ans-body">
+          <div class="ans-pill">答案：86 分</div>
+          <div>总分 = 80 + 84 + 88 + 92 = 344；平均分 = 344 ÷ 4 = 86 分。</div>
+        </div>
+      </details>
+    </div>
+    <div class="q-card">
+      <div class="q-head"><span>示例 2</span><span class="badge badge-rev">【修订】</span><span class="badge badge-scene">判断</span></div>
+      <p class="q-stem">两组数据分别以“毫米”和“千米”为单位时，可以直接比较标准差大小判断谁更稳定。</p>
+      <details class="ans-box">
+        <summary>点击核对答案与解析</summary>
+        <div class="ans-body">
+          <div class="ans-pill">答案：错误</div>
+          <div>标准差带有量纲。换算单位会直接放大或缩小标准差数值，应先计算无量纲的变异系数 CV = σ / μ 再比较。</div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer class="cf-sig-footer">
+    <div class="cf-footer-copy">口径说明：本页为 <strong>Warm Folio</strong> 通用示例模板；标注 <span class="badge badge-sup">[补全]</span> 与 <span class="badge badge-demo">[自编演示题]</span> 的内容均为原创通用演示，与任何真实课程无关。</div>
+    <span class="cf-sig cf-sig-colophon" data-wf-sig="author">— Beria</span>
+  </footer>
+</main>
+</div><!-- END tabPanelNotes -->
+
+<!-- === QB-INJECT-PANEL-START === -->
+<section id="tabPanelQB" role="tabpanel" aria-label="全量题库">
+  <div class="qb-container">
+    <div class="qb-header">
+      <h2>第 1 章 · 全量题库（共 5 题）</h2>
+      <div class="qb-subtitle">离线刷题引擎 · 进度自动保存至本地浏览器（按章独立存储）</div>
+    </div>
+    <div class="qb-controls">
+      <div class="qb-row">
+        <div class="qb-filter-group" id="qbTypeBar"></div>
+        <div class="qb-mode-toggle" role="group" aria-label="做题模式">
+          <button type="button" class="qb-mode-btn active" id="qbModeQuizBtn">刷题模式</button>
+          <button type="button" class="qb-mode-btn" id="qbModeMemoBtn">背题模式</button>
+        </div>
+      </div>
+      <div class="qb-row">
+        <div class="qb-filter-group" id="qbSpecialBar"></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="qb-stats-line" id="qbStatsLine">已做 <strong>0 / 5</strong></span>
+          <button type="button" class="qb-reset-btn" id="qbResetBtn">重置本章进度</button>
+        </div>
+      </div>
+    </div>
+    <div id="qbList"></div>
+  </div>
+</section>
+<!-- === QB-INJECT-PANEL-END === -->
+
+<!-- Reusable Formula Example Modal -->
+<div class="modal-overlay" id="formulaModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div>
+        <div class="modal-badges"><span class="badge badge-demo">[自编演示题]</span><span class="badge badge-scene" id="modalTag"></span></div>
+        <h3 class="modal-title" id="modalTitle"></h3>
+      </div>
+      <button type="button" class="modal-close" id="modalClose" aria-label="关闭">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-formula" id="modalFormula"></div>
+      <div class="modal-q" id="modalQuestion"></div>
+      <div class="modal-givens" id="modalGivens"></div>
+      <button type="button" class="btn-toggle-sol" id="btnToggleSol">显示分步解析</button>
+      <div class="modal-solution" id="modalSolution"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="nav-fbtn" id="btnPrevFormula">← 上一条</button>
+      <span class="modal-hint-kbd">ESC 关闭</span>
+      <button type="button" class="nav-fbtn" id="btnNextFormula">下一条 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DEMOS = [
+    {
+      title: "算术平均值",
+      tag: "中心位置",
+      formula: '<span class="m"><em>x&#772;</em> = (<em>x</em><sub>1</sub> + … + <em>x</em><sub>n</sub>) / <em>n</em></span>',
+      q: "连续 4 天每天阅读页数为 18、22、26、30 页，求日均阅读页数。",
+      givens: ["n = 4", "样本：18, 22, 26, 30"],
+      steps: ["求和：18 + 22 + 26 + 30 = 96 页", "除以天数：96 ÷ 4 = 24 页"],
+      ans: "日均阅读 24 页",
+    },
+    {
+      title: "加权平均值",
+      tag: "权重分配",
+      formula: '<span class="m"><em>x&#772;</em><sub>w</sub> = ∑(<em>w</em><sub>i</sub> · <em>x</em><sub>i</sub>) / ∑<em>w</em><sub>i</sub></span>',
+      q: "平时成绩 90 分占 30%，期末成绩 80 分占 70%，求综合得分。",
+      givens: ["w₁ = 0.3, x₁ = 90", "w₂ = 0.7, x₂ = 80"],
+      steps: ["加权项：0.3 × 90 = 27，0.7 × 80 = 56", "求和：27 + 56 = 83 分"],
+      ans: "综合得分 83 分",
+    },
+    {
+      title: "变异系数 CV",
+      tag: "离散度",
+      formula: '<span class="m">CV = <em>σ</em> / <em>μ</em></span>',
+      q: "甲组均值 50、标准差 5；乙组均值 200、标准差 12。哪一组相对更稳定？",
+      givens: ["甲：μ=50, σ=5", "乙：μ=200, σ=12"],
+      steps: ["甲 CV = 5 ÷ 50 = 10%", "乙 CV = 12 ÷ 200 = 6% < 10%"],
+      ans: "乙组相对更稳定（CV 更小）",
+    },
+    {
+      title: "指数增长终值",
+      tag: "复式累积",
+      formula: '<span class="m"><em>y</em><sub>t</sub> = <em>y</em><sub>0</sub> · (1 + <em>r</em>)<sup><em>t</em></sup></span>',
+      q: "某植物样本初始数量为 100，若每期增长 10%，求第 3 期末数量。",
+      givens: ["y₀ = 100", "r = 10%", "t = 3"],
+      steps: ["增长因子：(1 + 0.1)³ = 1.331", "终值：100 × 1.331 = 133.10"],
+      ans: "第 3 期末数量为 133.10",
+    },
+  ];
+
+  // Mask toggle
+  const formulasSec = document.getElementById("formulas");
+  const btnMask = document.getElementById("btnMaskToggle");
+  btnMask.addEventListener("click", () => {
+    const on = formulasSec.classList.toggle("mask-on");
+    btnMask.classList.toggle("active", on);
+    btnMask.textContent = on ? "退出遮盖模式" : "遮盖公式自测";
+    if (!on) formulasSec.querySelectorAll("td.revealed").forEach(td => td.classList.remove("revealed"));
+  });
+
+  // Modal
+  const modal = document.getElementById("formulaModal");
+  const btnSol = document.getElementById("btnToggleSol");
+  const solBox = document.getElementById("modalSolution");
+  const btnPrev = document.getElementById("btnPrevFormula");
+  const btnNext = document.getElementById("btnNextFormula");
+  let curIdx = 0;
+
+  function openDemo(idx) {
+    curIdx = idx;
+    const d = DEMOS[idx];
+    document.getElementById("modalTitle").textContent = d.title;
+    document.getElementById("modalTag").textContent = d.tag;
+    document.getElementById("modalFormula").innerHTML = d.formula;
+    document.getElementById("modalQuestion").textContent = d.q;
+    document.getElementById("modalGivens").innerHTML = d.givens.map(g => `<span class="given-chip">${g}</span>`).join("");
+    solBox.innerHTML = d.steps.map((s, i) => `<div class="step-item"><strong>步骤 ${i + 1}：</strong>${s}</div>`).join("") + `<div class="final-ans">${d.ans}</div>`;
+    solBox.classList.remove("show");
+    btnSol.textContent = "显示分步解析";
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === DEMOS.length - 1;
+    modal.classList.add("open");
+  }
+  function closeModal() { modal.classList.remove("open"); }
+
+  document.querySelectorAll(".formula-row").forEach(row => {
+    row.addEventListener("click", (e) => {
+      const cell = e.target.closest("td.col-formula, td.col-alt");
+      if (formulasSec.classList.contains("mask-on") && cell) {
+        cell.classList.toggle("revealed");
+        return;
+      }
+      openDemo(Number(row.dataset.idx));
+    });
+    row.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDemo(Number(row.dataset.idx)); }
+    });
+  });
+  btnSol.addEventListener("click", () => {
+    const shown = solBox.classList.toggle("show");
+    btnSol.textContent = shown ? "收起分步解析" : "显示分步解析";
+  });
+  btnPrev.addEventListener("click", () => { if (curIdx > 0) openDemo(curIdx - 1); });
+  btnNext.addEventListener("click", () => { if (curIdx < DEMOS.length - 1) openDemo(curIdx + 1); });
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+
+  // Fixed-axis Linear vs Exponential SVG Sandbox
+  const sbY0 = document.getElementById("sbY0");
+  const sbR = document.getElementById("sbR");
+  const sbT = document.getElementById("sbT");
+  const X0 = 52, W = 564, Y0 = 176, H = 162, T_MAX = 15, V_MAX = 1200;
+  function sx(t) { return X0 + (t / T_MAX) * W; }
+  function sy(v) { return Y0 - Math.min(Math.max(v, 0), V_MAX) / V_MAX * H; }
+  function makePath(fn, tEnd) {
+    let d = "";
+    const steps = 40;
+    for (let i = 0; i <= steps; i++) {
+      const t = (tEnd * i) / steps;
+      d += (i === 0 ? "M" : "L") + sx(t).toFixed(1) + "," + sy(fn(t)).toFixed(1) + " ";
+    }
+    return d.trim();
+  }
+  // Static baseline: y0=100, r=10%, t=10
+  document.getElementById("sbBasePath").setAttribute("d", makePath(t => 100 * Math.pow(1.1, t), 10));
+
+  function updateSandbox() {
+    const y0 = Number(sbY0.value);
+    const r = Number(sbR.value) / 100;
+    const tEnd = Number(sbT.value);
+    document.getElementById("sbY0Val").textContent = y0;
+    document.getElementById("sbRVal").textContent = Math.round(r * 100) + "%";
+    document.getElementById("sbTVal").textContent = tEnd;
+
+    const lin = y0 * (1 + r * tEnd);
+    const exp = y0 * Math.pow(1 + r, tEnd);
+    document.getElementById("sbLin").textContent = lin.toFixed(2);
+    document.getElementById("sbExp").textContent = exp.toFixed(2);
+    document.getElementById("sbDiff").textContent = (exp - lin >= 0 ? "+" : "") + (exp - lin).toFixed(2);
+    document.getElementById("sbMult").textContent = (exp / y0).toFixed(2) + "×";
+
+    document.getElementById("sbLinPath").setAttribute("d", makePath(t => y0 * (1 + r * t), tEnd));
+    document.getElementById("sbExpPath").setAttribute("d", makePath(t => y0 * Math.pow(1 + r, t), tEnd));
+    const ld = document.getElementById("sbLinDot");
+    ld.setAttribute("cx", sx(tEnd).toFixed(1)); ld.setAttribute("cy", sy(lin).toFixed(1));
+    const ed = document.getElementById("sbExpDot");
+    ed.setAttribute("cx", sx(tEnd).toFixed(1)); ed.setAttribute("cy", sy(exp).toFixed(1));
+  }
+  [sbY0, sbR, sbT].forEach(el => el.addEventListener("input", updateSandbox));
+  updateSandbox();
+})();
+</script>
+<!-- === QB-INJECT-SCRIPT-START === -->
+<script>
+(function () {
+  const QB_CHAPTER = 1;
+  const QB_STORAGE_KEY = "warmfolio_qb_ch1";
+  const QB_REV_TAGS = 1;
+  const QB_DATA = [{"id": 1, "type": "单选", "stem": "以下哪一项最能体现“抽象建模”的核心作用？", "options": {"A": "完整记录现实中的每一个细节", "B": "保留关键变量与关系，舍弃次要噪声以辅助判断", "C": "用更复杂的术语替换原本简单的事实", "D": "直接替代所有现场观察与实验验证"}, "answer": "B", "analysis": "建模的关键是在“保真度”与“可用性”之间取得平衡，抓住决定性结构并忽略无关噪声。", "is_revised": false}, {"id": 2, "type": "多选", "stem": "关于“线性增长”与“指数增长”的差异，下列说法正确的有？", "options": {"A": "线性增长每期增加的绝对数量保持不变", "B": "指数增长每期按固定比例变动，增长曲线呈上凸加速形态", "C": "在正增长率下，足够长的时间后指数增长必然超过线性增长", "D": "指数增长在所有时间点上都一定大于相同初值的线性增长"}, "answer": "ABC", "analysis": "D 项错误：在初始时刻 t = 0 时两者相等；当基期增量大于初值乘以增长率时，早期线性增长反而可能暂时领先。", "is_revised": false}, {"id": 3, "type": "判断", "stem": "在比较两组不同量纲的数据离散程度时，可以直接比较它们的标准差大小。", "options": {"A": "对", "B": "错"}, "answer": "错误", "analysis": "【修订】原初稿易误判为“正确”。标准差受量纲与均值量级影响，跨量纲或均值相差悬殊时应使用无量纲的变异系数（CV = σ / μ）。", "is_revised": true}, {"id": 4, "type": "简答", "stem": "简要说明“必要条件”与“充分条件”的区别，并各举一个日常例子。", "options": {}, "answer": "若 A 发生必然推出 B，则 A 是 B 的充分条件，B 是 A 的必要条件。例如：“下雨”是“地面湿”的充分条件（但洒水车也会弄湿地面），“地面湿”是“下雨导致积水”的必要条件。", "analysis": "审题时可用箭头法快速校验：写清 p → q 方向，避免把“必要”和“充分”说反。", "is_revised": false}, {"id": 5, "type": "计算", "stem": "某观察指标初始值为 100，若每期保持 10% 的复合增长率，求第 3 期末的数值（保留两位小数）。", "options": {}, "answer": "133.10", "analysis": "套用指数增长公式 y_t = y_0 × (1 + r)^t = 100 × (1.1)^3 = 100 × 1.331 = 133.10。", "is_revised": false}];
+
+  const TYPE_ORDER = ["单选", "多选", "判断", "简答", "计算"];
+  const tabNotesBtn = document.getElementById("qbTabNotesBtn");
+  const tabBankBtn = document.getElementById("qbTabBankBtn");
+  const typeBar = document.getElementById("qbTypeBar");
+  const specialBar = document.getElementById("qbSpecialBar");
+  const modeQuizBtn = document.getElementById("qbModeQuizBtn");
+  const modeMemoBtn = document.getElementById("qbModeMemoBtn");
+  const statsLine = document.getElementById("qbStatsLine");
+  const resetBtn = document.getElementById("qbResetBtn");
+  const listEl = document.getElementById("qbList");
+
+  let state = { answers: {}, flagged: {} };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(QB_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          state.answers = parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {};
+          state.flagged = parsed.flagged && typeof parsed.flagged === "object" ? parsed.flagged : {};
+        }
+      }
+    } catch (err) {}
+  }
+
+  function saveState() {
+    try { localStorage.setItem(QB_STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+  }
+
+  let filterType = "全部";
+  let onlyRevised = false;
+  let onlyFlagged = false;
+  let studyMode = "quiz";
+  const multiDraft = {};
+  const subjOpen = {};
+
+  function escHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function fmtText(str) { return escHtml(str).replace(/\r?\n/g, "<br>"); }
+
+  function getJudgeLetter(q) {
+    const ans = String(q.answer || "").trim();
+    const entries = Object.entries(q.options || {});
+    if (entries.length === 2) {
+      for (const [k, v] of entries) {
+        if (ans === "正确" && (v.includes("对") || v.includes("正确"))) return k;
+        if (ans === "错误" && (v.includes("错") || v.includes("错误"))) return k;
+      }
+    }
+    if (ans === "正确") return "A";
+    if (ans === "错误") return "B";
+    return ans;
+  }
+
+  function judgeCorrect(q, chosen) {
+    if (q.type === "判断") return chosen === getJudgeLetter(q);
+    if (q.type === "多选") {
+      const norm = String(chosen || "").split("").sort().join("");
+      const exp = String(q.answer || "").replace(/[^A-K]/gi, "").toUpperCase().split("").sort().join("");
+      return norm === exp;
+    }
+    return String(chosen || "").toUpperCase() === String(q.answer || "").trim().toUpperCase();
+  }
+
+  function getFiltered() {
+    return QB_DATA.filter(q => {
+      if (filterType !== "全部" && q.type !== filterType) return false;
+      if (onlyRevised && !q.is_revised) return false;
+      if (onlyFlagged && !state.flagged[q.id]) return false;
+      return true;
+    });
+  }
+
+  function updateStats() {
+    const total = QB_DATA.length;
+    const ansKeys = Object.keys(state.answers);
+    let objDone = 0, objOk = 0;
+    ansKeys.forEach(k => {
+      const rec = state.answers[k];
+      if (rec && typeof rec.correct === "boolean") { objDone++; if (rec.correct) objOk++; }
+    });
+    const acc = objDone > 0 ? Math.round((objOk / objDone) * 100) + "%" : "—";
+    const flagCnt = Object.keys(state.flagged).filter(k => state.flagged[k]).length;
+    statsLine.innerHTML = `已做 <strong>${ansKeys.length} / ${total}</strong> · 正确率 <strong>${acc}</strong> · 待二刷 <strong>${flagCnt}</strong>`;
+  }
+
+  function renderFilters() {
+    const counts = {};
+    let revQCount = 0;
+    QB_DATA.forEach(q => {
+      counts[q.type] = (counts[q.type] || 0) + 1;
+      if (q.is_revised) revQCount++;
+    });
+    const flagCnt = Object.keys(state.flagged).filter(k => state.flagged[k]).length;
+
+    let typeHtml = `<button type="button" class="qb-chip${filterType === "全部" ? " active" : ""}" data-type="全部">全部 (${QB_DATA.length})</button>`;
+    TYPE_ORDER.forEach(t => {
+      const c = counts[t] || 0;
+      if (c > 0) typeHtml += `<button type="button" class="qb-chip${filterType === t ? " active" : ""}" data-type="${t}">${t} (${c})</button>`;
+    });
+    typeBar.innerHTML = typeHtml;
+
+    const revLabel = QB_REV_TAGS > revQCount
+      ? `仅看【修订】 (${revQCount} 题 / ${QB_REV_TAGS} 处)`
+      : `仅看【修订】 (${revQCount})`;
+
+    specialBar.innerHTML =
+      `<button type="button" class="qb-chip chip-rev${onlyRevised ? " active" : ""}" id="qbRevBtn">${revLabel}</button>` +
+      `<button type="button" class="qb-chip chip-accent${onlyFlagged ? " active" : ""}" id="qbFlagBtn">错题 · 待二刷 (${flagCnt})</button>`;
+
+    typeBar.querySelectorAll(".qb-chip").forEach(btn => btn.addEventListener("click", () => { filterType = btn.dataset.type; renderAll(); }));
+    document.getElementById("qbRevBtn").addEventListener("click", () => { onlyRevised = !onlyRevised; renderAll(); });
+    document.getElementById("qbFlagBtn").addEventListener("click", () => { onlyFlagged = !onlyFlagged; renderAll(); });
+    modeQuizBtn.classList.toggle("active", studyMode === "quiz");
+    modeMemoBtn.classList.toggle("active", studyMode === "memo");
+  }
+
+  function renderCard(q) {
+    const rec = state.answers[q.id];
+    const flagged = Boolean(state.flagged[q.id]);
+    const isMemo = studyMode === "memo";
+    const entries = Object.entries(q.options || {});
+    const isObjective = q.type === "单选" || q.type === "多选" || q.type === "判断";
+    const isGraded = Boolean(rec);
+    const showAns = isMemo || (isObjective ? isGraded : Boolean(subjOpen[q.id]));
+
+    let badges = `<span class="qb-qid">Q${q.id}</span><span class="badge badge-scene">${escHtml(q.type)}</span>`;
+    if (q.is_revised) badges += `<span class="badge badge-rev">【修订】</span>`;
+
+    let bodyHtml = "";
+    if (isObjective) {
+      const correctLetters = q.type === "判断"
+        ? new Set([getJudgeLetter(q)])
+        : new Set(String(q.answer || "").replace(/[^A-K]/gi, "").toUpperCase().split(""));
+      const draftSet = multiDraft[q.id] || new Set();
+      const chosenSet = isGraded ? new Set(String(rec.chosen || "").toUpperCase().split("")) : draftSet;
+
+      bodyHtml += `<div class="qb-options">`;
+      entries.forEach(([k, v]) => {
+        let cls = "qb-opt";
+        if (isMemo) { if (correctLetters.has(k)) cls += " correct"; }
+        else if (isGraded) {
+          if (correctLetters.has(k)) cls += " correct";
+          else if (chosenSet.has(k)) cls += " wrong";
+        } else if (q.type === "多选" && draftSet.has(k)) cls += " selected";
+        const dis = isMemo || isGraded ? " disabled" : "";
+        bodyHtml += `<button type="button" class="${cls}" data-qid="${q.id}" data-opt="${escHtml(k)}"${dis}>` +
+          `<span class="qb-opt-key">${escHtml(k)}.</span><span>${fmtText(v)}</span></button>`;
+      });
+      bodyHtml += `</div>`;
+
+      if (!isMemo && q.type === "多选" && !isGraded) {
+        bodyHtml += `<div class="qb-actions"><button type="button" class="qb-btn-primary" data-submit-multi="${q.id}">提交核对</button>` +
+          `<span style="font-size:12px;color:var(--muted,#6c6a64);">多选题需全选准确才算正确</span></div>`;
+      }
+      if (!isMemo && isGraded) {
+        bodyHtml += `<div class="qb-actions"><button type="button" class="qb-btn-sub" data-redo="${q.id}">重做本题</button></div>`;
+      }
+    } else {
+      const ratedOk = rec && rec.correct === true;
+      const ratedBad = rec && rec.correct === false;
+      bodyHtml += `<div class="qb-actions">`;
+      if (!isMemo) bodyHtml += `<button type="button" class="qb-btn-sub" data-toggle-subj="${q.id}">${subjOpen[q.id] ? "收起参考答案与解析" : "显示参考答案与解析"}</button>`;
+      bodyHtml +=
+        `<button type="button" class="qb-btn-sub${ratedOk ? " active-ok" : ""}" data-rate="${q.id}" data-val="ok">已掌握</button>` +
+        `<button type="button" class="qb-btn-sub${ratedBad ? " active-bad" : ""}" data-rate="${q.id}" data-val="bad">待二刷</button></div>`;
+    }
+
+    let fbCls = "qb-feedback" + (showAns ? " show" : "");
+    let verdict = "";
+    if (!isMemo && isObjective && isGraded) {
+      fbCls += rec.correct ? " ok" : " bad";
+      verdict = rec.correct
+        ? `<span class="qb-verdict-ok">回答正确</span>`
+        : `<span class="qb-verdict-bad">回答有误（你选：${escHtml(rec.chosen || "空")}）</span>`;
+    }
+    const ansLabel = q.type === "判断"
+      ? escHtml(q.answer)
+      : (q.type === "多选" ? escHtml(q.answer.split("").join("、")) : fmtText(q.answer));
+
+    return `<article class="qb-card" id="qb-card-${q.id}">` +
+      `<div class="qb-card-head"><div class="qb-card-meta">${badges}</div>` +
+      `<button type="button" class="qb-review-btn${flagged ? " flagged" : ""}" data-flag="${q.id}">${flagged ? "已标待二刷" : "标记待二刷"}</button></div>` +
+      `<div class="qb-stem">${fmtText(q.stem)}</div>` +
+      bodyHtml +
+      `<div class="${fbCls}"><div class="qb-ans-line">${verdict}参考答案：${ansLabel}</div><div>${fmtText(q.analysis || "暂无解析")}</div></div>` +
+      `</article>`;
+  }
+
+  function renderList() {
+    const items = getFiltered();
+    if (!items.length) {
+      listEl.innerHTML = `<div class="qb-empty">当前筛选条件下暂无题目。</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map(renderCard).join("");
+
+    listEl.querySelectorAll(".qb-opt:not(:disabled)").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const qid = Number(btn.dataset.qid);
+        const key = btn.dataset.opt;
+        const q = QB_DATA.find(x => x.id === qid);
+        if (!q) return;
+        if (q.type === "多选") {
+          if (!multiDraft[qid]) multiDraft[qid] = new Set();
+          if (multiDraft[qid].has(key)) multiDraft[qid].delete(key);
+          else multiDraft[qid].add(key);
+          btn.classList.toggle("selected");
+        } else {
+          const ok = judgeCorrect(q, key);
+          state.answers[qid] = { chosen: key, correct: ok };
+          if (!ok) state.flagged[qid] = true;
+          saveState();
+          renderAll();
+        }
+      });
+    });
+
+    listEl.querySelectorAll("[data-submit-multi]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const qid = Number(btn.dataset.submitMulti);
+        const q = QB_DATA.find(x => x.id === qid);
+        const set = multiDraft[qid];
+        if (!set || set.size === 0) { alert("请先至少勾选一个选项再提交核对。"); return; }
+        const chosen = Array.from(set).sort().join("");
+        const ok = judgeCorrect(q, chosen);
+        state.answers[qid] = { chosen, correct: ok };
+        if (!ok) state.flagged[qid] = true;
+        saveState();
+        renderAll();
+      });
+    });
+
+    listEl.querySelectorAll("[data-redo]").forEach(btn => btn.addEventListener("click", () => {
+      const qid = Number(btn.dataset.redo);
+      delete state.answers[qid]; delete multiDraft[qid];
+      saveState(); renderAll();
+    }));
+    listEl.querySelectorAll("[data-toggle-subj]").forEach(btn => btn.addEventListener("click", () => {
+      const qid = Number(btn.dataset.toggleSubj);
+      subjOpen[qid] = !subjOpen[qid];
+      renderAll();
+    }));
+    listEl.querySelectorAll("[data-rate]").forEach(btn => btn.addEventListener("click", () => {
+      const qid = Number(btn.dataset.rate);
+      const ok = btn.dataset.val === "ok";
+      state.answers[qid] = { chosen: "self", correct: ok };
+      if (ok) delete state.flagged[qid]; else state.flagged[qid] = true;
+      saveState(); renderAll();
+    }));
+    listEl.querySelectorAll("[data-flag]").forEach(btn => btn.addEventListener("click", () => {
+      const qid = Number(btn.dataset.flag);
+      if (state.flagged[qid]) delete state.flagged[qid]; else state.flagged[qid] = true;
+      saveState(); renderAll();
+    }));
+  }
+
+  function renderAll() { updateStats(); renderFilters(); renderList(); }
+
+  modeQuizBtn.addEventListener("click", () => { studyMode = "quiz"; renderAll(); });
+  modeMemoBtn.addEventListener("click", () => { studyMode = "memo"; renderAll(); });
+  resetBtn.addEventListener("click", () => {
+    if (confirm(`确定要清空第 ${QB_CHAPTER} 章的全部做题记录与待二刷标记吗？`)) {
+      state = { answers: {}, flagged: {} };
+      Object.keys(multiDraft).forEach(k => delete multiDraft[k]);
+      Object.keys(subjOpen).forEach(k => delete subjOpen[k]);
+      saveState(); renderAll();
+    }
+  });
+
+  function setActiveTab(tab) {
+    const isQB = tab === "qb";
+    document.body.classList.toggle("mode-qb", isQB);
+    tabNotesBtn.classList.toggle("active", !isQB);
+    tabBankBtn.classList.toggle("active", isQB);
+    tabNotesBtn.setAttribute("aria-selected", String(!isQB));
+    tabBankBtn.setAttribute("aria-selected", String(isQB));
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (isQB) renderAll();
+  }
+  tabNotesBtn.addEventListener("click", () => setActiveTab("notes"));
+  tabBankBtn.addEventListener("click", () => setActiveTab("qb"));
+
+  loadState(); updateStats(); renderFilters();
+})();
+</script>
+<!-- === QB-INJECT-SCRIPT-END === -->
+</body>
+</html>
