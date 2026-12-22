@@ -1219,8 +1219,35 @@ html.view-list .cf-sig-gallery { display: none; }
   }
   .cf-sig-list { opacity: 1 !important; color: #666666 !important; }
 }
+/* Warm Folio: Mistakes, Exam & Backup UI */
+.nav-btn.nav-link { text-decoration: none; display: inline-flex; align-items: baseline; gap: 4px; }
+.nav-err-cnt { font-family: var(--font-serif); font-variant-numeric: lining-nums tabular-nums; font-size: 11.5px; color: var(--accent-dark); }
+.prog-num { font-family: var(--font-serif); font-variant-numeric: lining-nums tabular-nums; color: var(--ink); font-weight: 400; }
+.mistake-inline-link { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(204, 120, 92, 0.35); }
+.mistake-inline-link:hover { color: var(--accent-dark); border-bottom-color: var(--accent-dark); }
+.gallery-hint-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.gallery-hint-row .gallery-hint { margin-top: 0; }
+.backup-trigger { appearance: none; background: none; border: none; padding: 0; font-family: var(--font-sans); font-size: 11.5px; color: var(--caption); cursor: pointer; white-space: nowrap; border-bottom: 1px solid transparent; }
+.backup-trigger:hover { color: var(--ink); border-bottom-color: var(--hairline-strong); }
+.backup-modal-overlay { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(46, 41, 37, 0.28); padding: 18px; }
+.backup-modal-overlay.open { display: flex; }
+.backup-modal-card { width: min(460px, 100%); background: var(--paper); border: 1px solid var(--hairline); border-radius: 10px; padding: 20px 22px; box-shadow: 0 18px 46px rgba(46, 41, 37, 0.16); }
+.bm-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.bm-head h3 { margin: 0; font-size: 16px; color: var(--ink); }
+.bm-close { border: 1px solid var(--hairline); background: none; color: var(--muted); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+.bm-sec { padding: 12px 0; border-top: 1px solid var(--hairline); font-size: 12.8px; color: var(--muted); }
+.bm-btn { border: 1px solid var(--accent); background: var(--accent); color: #fff; font-family: var(--font-sans); font-size: 12.8px; padding: 6px 14px; border-radius: 6px; cursor: pointer; }
+.bm-preview { display: none; margin-top: 10px; padding: 10px 12px; background: var(--stone); border: 1px solid var(--hairline); border-radius: 6px; color: var(--ink); }
+.bm-preview.show { display: block; }
+.idx-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 120; background: #2e2925; color: #faf9f5; font-size: 12.8px; padding: 8px 16px; border-radius: 7px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.idx-toast.show { opacity: 0.94; }
+@media (max-width: 819px) { .nav-row { gap: 11px; } .gallery-hint-row { display: none; } }
+@media print { .backup-trigger, .backup-modal-overlay, .idx-toast { display: none !important; } }
 </style>
 <meta name="author" content="Beria">
+<meta name="theme-color" content="#F5F0E8">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png">
 </head>
 <body>
 
@@ -1236,21 +1263,10 @@ html.view-list .cf-sig-gallery { display: none; }
     <button type="button" class="nav-btn" id="navRev">修订口径</button>
     <button type="button" class="nav-btn" id="navSup">补全公式</button>
     <button type="button" class="nav-btn" id="navSearch">检索</button>
-    <button type="button" class="nav-btn" id="navDate">考试日期</button>
+    <a class="nav-btn nav-link" id="navExam" href="./exam.html">模拟考</a>
+    <a class="nav-btn nav-link" id="navMistakes" href="./mistakes.html">错题本</a>
   </nav>
 </header>
-
-<!-- Minimal Exam Date Popover -->
-<div class="date-popover" id="datePopover" role="dialog" aria-label="设置考试日期">
-  <div class="date-pop-title">设置考试日期（仅保存在本机浏览器）</div>
-  <div class="date-pop-row">
-    <input type="date" id="examDateInput" aria-label="考试日期">
-  </div>
-  <div class="date-pop-actions">
-    <span id="datePopStatus">未设置（默认隐藏倒计时）</span>
-    <button type="button" class="text-link-btn" id="dateClearBtn">清除</button>
-  </div>
-</div>
 
 <!-- VIEW 1: VALLE WARM-STONE GALLERY + 3D INFINITE DRUM -->
 <main id="galleryView" aria-label="章节画廊视图">
@@ -1286,7 +1302,10 @@ html.view-list .cf-sig-gallery { display: none; }
       <span id="totalProgText">已做 0 / 17 题 · 待二刷 0</span>
       <span class="exam-countdown" id="examCountdown"></span>
     </div>
-    <div class="gallery-hint">滚轮 / 拖拽 / ↑↓ 切换 · Enter 进入 · / 检索</div>
+    <div class="gallery-hint-row">
+      <div class="gallery-hint">滚轮 / 拖拽 / ↑↓ 切换 · Enter 进入 · / 检索</div>
+      <button type="button" class="backup-trigger" data-open-backup="1">导出 / 导入进度</button>
+    </div>
   </footer>
   <div class="cf-sig cf-sig-gallery" data-wf-sig="author" aria-hidden="true">— Beria</div>
 </main>
@@ -1299,7 +1318,10 @@ html.view-list .cf-sig-gallery { display: none; }
   </div>
   <div class="list-summary-strip">
     <span id="listProgText">示例全书 <strong>17 题</strong> · 含 <strong>2 道【修订】题（2 处标记）</strong></span>
-    <span id="listExamText" class="exam-countdown"></span>
+    <span style="display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap;">
+      <button type="button" class="backup-trigger" data-open-backup="1">导出 / 导入进度</button>
+      <span id="listExamText" class="exam-countdown"></span>
+    </span>
   </div>
   <div class="chapter-grid" id="chapterGrid"></div>
 
@@ -1336,6 +1358,31 @@ html.view-list .cf-sig-gallery { display: none; }
   <div class="drawer-body" id="drawerBody"></div>
 </aside>
 
+<div class="backup-modal-overlay" id="backupModal" role="dialog" aria-modal="true">
+  <div class="backup-modal-card">
+    <div class="bm-head"><h3>导出 / 导入学习进度</h3><button type="button" class="bm-close" id="bmClose">&times;</button></div>
+    <div class="bm-sec">
+      <strong style="color:var(--ink);">导出 JSON 备份</strong>
+      <p style="margin:4px 0 8px;">仅打包 <code>warmfolio_*</code> 本地进度（5 章作答、错题连对、模拟考历史、变式统计）。</p>
+      <button type="button" class="bm-btn" id="bmExportBtn">下载进度 JSON</button>
+    </div>
+    <div class="bm-sec">
+      <strong style="color:var(--ink);">从 JSON 导入</strong><br>
+      <input type="file" id="bmFileInput" accept=".json,application/json" style="margin-top:8px;">
+      <div id="bmErr" style="font-size:12px;color:#9c4242;margin-top:6px;"></div>
+      <div class="bm-preview" id="bmPreview">
+        <div id="bmSummary"></div>
+        <div style="margin:8px 0;">
+          <label style="display:block;"><input type="radio" name="bmMode" value="merge" checked> 合并保留更高 / 较新进度</label>
+          <label style="display:block;"><input type="radio" name="bmMode" value="overwrite"> 完全覆盖本地记录</label>
+        </div>
+        <button type="button" class="bm-btn" id="bmConfirmBtn">确认导入</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="idx-toast" id="idxToast"></div>
+
 <script>
 (function () {
   const DATA = {"chapters": [{"ch": 1, "num": "01", "title": "核心概念与框架", "en": "Foundations", "category": "概念", "spine": "#8E8B82", "stars": "★★★★☆", "summary": "概念层级、分类边界、抽象建模直觉以及常见逻辑表述辨析，附完整示范公式弹窗与增长曲线沙盒。", "keywords": "概念 框架 抽象 建模 必要条件 充分条件 线性 指数 平均值 加权平均 变异系数 CV 标准差 示范", "key": "warmfolio_qb_ch1", "href": "./chapters/ch01.html", "total": 5, "types": {"单选": 1, "多选": 1, "判断": 1, "简答": 1, "计算": 1}, "revQ": 1, "revTags": 1, "revLabel": "1 题修订"}, {"ch": 2, "num": "02", "title": "模型与结构关系", "en": "Core Models", "category": "模型", "spine": "#CC785C", "stars": "★★★★★", "summary": "简化假设、因果路径、反馈回路、静态与动态均衡以及模型适用边界。", "keywords": "模型 假设 因果 反馈 静态 动态 均衡 边界 敏感性", "key": "warmfolio_qb_ch2", "href": "./chapters/ch02.html", "total": 3, "types": {"单选": 1, "多选": 1, "判断": 1}, "revQ": 0, "revTags": 0, "revLabel": "0 修订"}, {"ch": 3, "num": "03", "title": "定量分析工具", "en": "Quantitative Tools", "category": "计算", "spine": "#467353", "stars": "★★★★★", "summary": "集中趋势与离散度、线性斜率直觉、复利/指数估算与误差检查习惯。", "keywords": "定量 均值 中位数 离散度 斜率 线性 误差 估算 计算", "key": "warmfolio_qb_ch3", "href": "./chapters/ch03.html", "total": 3, "types": {"单选": 1, "判断": 1, "计算": 1}, "revQ": 1, "revTags": 1, "revLabel": "1 题修订"}, {"ch": 4, "num": "04", "title": "综合案例拆解", "en": "Case Analysis", "category": "案例", "spine": "#CC785C", "stars": "★★★★☆", "summary": "从约束条件出发，完成备选方案对比、证据交叉验证与结构化结论表达。", "keywords": "案例 约束 权衡 方案 证据 验证 表达 结构化", "key": "warmfolio_qb_ch4", "href": "./chapters/ch04.html", "total": 3, "types": {"单选": 1, "多选": 1, "简答": 1}, "revQ": 0, "revTags": 0, "revLabel": "0 修订"}, {"ch": 5, "num": "05", "title": "总复习与整合", "en": "Synthesis & Review", "category": "综合", "spine": "#8E8B82", "stars": "★★★★☆", "summary": "跨章节脉络串联、错题回溯策略、考前自检清单与精简速记方法。", "keywords": "总复习 整合 错题 间隔重复 清单 速记 回溯", "key": "warmfolio_qb_ch5", "href": "./chapters/ch05.html", "total": 3, "types": {"多选": 1, "判断": 1, "简答": 1}, "revQ": 0, "revTags": 0, "revLabel": "0 修订"}], "revisions": [{"ch": 1, "q": "Q3", "type": "判断", "tags": 1, "ans": "错误", "note": "示例修订：跨量纲数据比较离散度不能直接比标准差，应改用无量纲变异系数 CV。"}, {"ch": 3, "q": "Q2", "type": "判断", "tags": 1, "ans": "错误", "note": "示例修订：相关性描述共变方向与强度，本身不等同于因果关系。"}], "supplements": [{"ch": 1, "items": [{"name": "算术平均与加权平均通式", "src": "示例补全公式（可点击弹窗练习）"}, {"name": "线性增长与指数增长对比公式", "src": "配合 ch01 交互试算沙盒"}]}, {"ch": 3, "items": [{"name": "变异系数 CV = σ / μ", "src": "对应 ch01 Q3 与 ch03 离散度说明"}, {"name": "两点斜率与百分比变化速算式", "src": "通用定量工具示范条目"}]}]};
@@ -1350,6 +1397,13 @@ html.view-list .cf-sig-gallery { display: none; }
   const VIEW_KEY = "warmfolio_index_view";
   const CH_KEY = "warmfolio_index_chapter";
   const EXAM_KEY = "warmfolio_exam_date";
+  const META_KEY = "warmfolio_mistake_meta_v1";
+  const EXAM_HIST_KEY = "warmfolio_exam_history_v1";
+  const DRILL_STATS_KEY = "warmfolio_drill_stats_v1";
+  const ALLOWED_BACKUP_KEYS = new Set([
+    VIEW_KEY, CH_KEY, EXAM_KEY, META_KEY, EXAM_HIST_KEY, DRILL_STATS_KEY,
+    "warmfolio_qb_ch1", "warmfolio_qb_ch2", "warmfolio_qb_ch3", "warmfolio_qb_ch4", "warmfolio_qb_ch5"
+  ]);
   const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const TYPE_COLORS = {
@@ -1372,17 +1426,34 @@ html.view-list .cf-sig-gallery { display: none; }
     try { localStorage.removeItem(k); } catch (e) {}
   }
 
+  function readMistakeMeta() {
+    try { const o = JSON.parse(lsGet(META_KEY) || "null"); if (o && o.items) return o; } catch (e) {}
+    return { version: 1, items: {} };
+  }
   function readChapterProgress(ch) {
     const raw = lsGet(ch.key);
-    if (!raw) return { done: 0, flagged: 0, hasData: false };
+    if (!raw) return { done: 0, flagged: 0, objDone: 0, objOk: 0, accuracy: null, wrong: 0, hasData: false };
     try {
       const s = JSON.parse(raw);
-      const done = s && s.answers ? Object.keys(s.answers).length : 0;
-      const flagged = s && s.flagged ? Object.keys(s.flagged).filter(k => s.flagged[k]).length : 0;
-      return { done, flagged, hasData: done > 0 || flagged > 0 };
+      const ans = s && s.answers ? s.answers : {};
+      const flg = s && s.flagged ? s.flagged : {};
+      const keys = Object.keys(ans);
+      let objDone = 0, objOk = 0; const mIds = new Set();
+      keys.forEach(k => { const r = ans[k]; if (r && typeof r.correct === "boolean") { objDone++; if (r.correct) objOk++; else mIds.add(String(k)); } });
+      Object.keys(flg).forEach(k => { if (flg[k]) mIds.add(String(k)); });
+      const meta = readMistakeMeta(); let wrong = 0;
+      mIds.forEach(qid => { const m = meta.items[ch.ch + ":" + qid]; if (!(m && m.mastered)) wrong++; });
+      return { done: keys.length, flagged: Object.keys(flg).filter(k => flg[k]).length, objDone, objOk, accuracy: objDone > 0 ? Math.round((objOk / objDone) * 100) : null, wrong, hasData: keys.length > 0 || mIds.size > 0 };
     } catch (e) {
-      return { done: 0, flagged: 0, hasData: false };
+      return { done: 0, flagged: 0, objDone: 0, objOk: 0, accuracy: null, wrong: 0, hasData: false };
     }
+  }
+  function formatChProg(ch, p, prefix) {
+    if (!p.hasData) return prefix ? `${prefix}未开始` : "未开始";
+    const parts = [`${prefix || ""}已刷 <span class="prog-num">${p.done}/${ch.total}</span>`];
+    if (p.accuracy !== null) parts.push(`正确率 <span class="prog-num">${p.accuracy}%</span>`);
+    if (p.wrong > 0) parts.push(`<a class="mistake-inline-link" href="./mistakes.html?ch=${ch.ch}">错题 <span class="prog-num" style="color:inherit">${p.wrong}</span></a>`);
+    return parts.join(" · ");
   }
 
   function escHtml(s) {
@@ -1417,27 +1488,23 @@ html.view-list .cf-sig-gallery { display: none; }
     }).join("");
   }
 
-  // Exam countdown
-  function getExamCountdown() {
-    const dStr = lsGet(EXAM_KEY);
-    if (!dStr) return "";
-    const target = new Date(dStr + "T00:00:00");
-    if (Number.isNaN(target.getTime())) return "";
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diff = Math.round((target - today) / 86400000);
-    if (diff > 0) return `距考试 ${diff} 天`;
-    if (diff === 0) return "今天考试";
-    return `考试已过 ${Math.abs(diff)} 天`;
+  function getLastExamLabel() {
+    try {
+      const arr = JSON.parse(lsGet(EXAM_HIST_KEY) || "[]");
+      if (!Array.isArray(arr) || !arr.length) return "";
+      const sc = typeof arr[0].score === "number" ? arr[0].score : null;
+      return sc === null ? "" : `上次 ${sc} 分`;
+    } catch (e) { return ""; }
   }
 
-  // Refresh total progress bars & exam date across both views
+  // Refresh total progress bars, mistake nav badge & last mock exam score
   function refreshTotals() {
-    let totDone = 0, totFlag = 0;
+    let totDone = 0, totFlag = 0, totWrong = 0;
     CHAPTERS.forEach(ch => {
       const p = readChapterProgress(ch);
       totDone += p.done;
       totFlag += p.flagged;
+      totWrong += p.wrong;
     });
     const totAll = CHAPTERS.reduce((s, c) => s + c.total, 0);
     const revQAll = CHAPTERS.reduce((s, c) => s + c.revQ, 0);
@@ -1447,11 +1514,13 @@ html.view-list .cf-sig-gallery { display: none; }
     document.getElementById("totalProgText").textContent = `已做 ${totDone} / ${totAll} 题 · 待二刷 ${totFlag}`;
     document.getElementById("listProgText").innerHTML =
       `示例全书 <strong>${totAll} 题</strong> · 已做 <strong>${totDone}</strong> · 待二刷 <strong>${totFlag}</strong> · 含 <strong>${revQAll} 道【修订】题（${revTagAll} 处标记）</strong>`;
+    const nm = document.getElementById("navMistakes");
+    if (nm) nm.innerHTML = totWrong > 0 ? `错题本<span class="nav-err-cnt">· ${totWrong}</span>` : "错题本";
 
-    const cd = getExamCountdown();
-    document.getElementById("examCountdown").textContent = cd;
-    document.getElementById("listExamText").textContent = cd;
-    document.getElementById("datePopStatus").textContent = cd || "未设置（默认隐藏倒计时）";
+    const leLabel = getLastExamLabel();
+    const ec = document.getElementById("examCountdown"), le = document.getElementById("listExamText");
+    if (ec) ec.textContent = leLabel;
+    if (le) le.textContent = leLabel;
   }
 
   // ==========================================================================
@@ -1471,7 +1540,6 @@ html.view-list .cf-sig-gallery { display: none; }
   const navRev = document.getElementById("navRev");
   const navSup = document.getElementById("navSup");
   const navSearch = document.getElementById("navSearch");
-  const navDate = document.getElementById("navDate");
 
   function setView(view, persist = true) {
     currentView = view;
@@ -1641,9 +1709,7 @@ html.view-list .cf-sig-gallery { display: none; }
       gTypeBar.innerHTML = buildTypeBarHtml(ch.types, ch.total);
       gTypeLegend.innerHTML = buildTypeLegendHtml(ch.types);
       const prog = readChapterProgress(ch);
-      gProgress.innerHTML = prog.hasData
-        ? `本机进度：已做 <strong>${prog.done} / ${ch.total}</strong> · 待二刷 <strong>${prog.flagged}</strong>`
-        : `本机进度：未开始`;
+      gProgress.innerHTML = formatChProg(ch, prog, "本机进度：");
       gCta.href = ch.href;
     };
     tickEls.forEach((tb, i) => tb.classList.toggle("active", i === idx));
@@ -1767,7 +1833,8 @@ html.view-list .cf-sig-gallery { display: none; }
   }
 
   function overlayOpen() {
-    return drawer.classList.contains("open") || datePopover.classList.contains("open");
+    const bm = document.getElementById("backupModal");
+    return drawer.classList.contains("open") || (bm && bm.classList.contains("open"));
   }
 
   // Wheel gesture (skip when overlay open or in list view)
@@ -1842,7 +1909,8 @@ html.view-list .cf-sig-gallery { display: none; }
     const inInput = ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName);
     if (e.key === "Escape") {
       if (drawer.classList.contains("open")) { closeDrawer(); return; }
-      if (datePopover.classList.contains("open")) { datePopover.classList.remove("open"); return; }
+      const bmEl = document.getElementById("backupModal");
+      if (bmEl && bmEl.classList.contains("open")) { bmEl.classList.remove("open"); return; }
       if (currentView === "list" && listSearchInput.value) {
         listSearchInput.value = "";
         renderListView();
@@ -1898,7 +1966,7 @@ html.view-list .cf-sig-gallery { display: none; }
     } else {
       chapterGrid.innerHTML = matchedCh.map(ch => {
         const p = readChapterProgress(ch);
-        const progStr = p.hasData ? `已做 ${p.done} / ${ch.total} · 待二刷 ${p.flagged}` : "未开始";
+        const progStr = formatChProg(ch, p, "");
         return `
           <article class="list-card" style="border-left-color:${ch.spine}">
             <div class="lc-head">
@@ -1994,7 +2062,6 @@ html.view-list .cf-sig-gallery { display: none; }
 
   function openDrawer(tab, focusSearch) {
     drawerTab = tab || drawerTab;
-    datePopover.classList.remove("open");
     document.querySelectorAll(".drawer-tabs .ref-tab").forEach(b => b.classList.toggle("active", b.dataset.dtab === drawerTab));
     drawer.classList.add("open");
     drawerScrim.classList.add("open");
@@ -2067,60 +2134,64 @@ html.view-list .cf-sig-gallery { display: none; }
   });
 
   // ==========================================================================
-  // TOP NAV & EXAM DATE POPOVER
+  // TOP NAV & BACKUP MODAL
   // ==========================================================================
-  const datePopover = document.getElementById("datePopover");
-  const examDateInput = document.getElementById("examDateInput");
-  const dateClearBtn = document.getElementById("dateClearBtn");
-
-  examDateInput.value = lsGet(EXAM_KEY) || "";
-  examDateInput.addEventListener("change", () => {
-    if (examDateInput.value) lsSet(EXAM_KEY, examDateInput.value);
-    else lsDel(EXAM_KEY);
-    refreshTotals();
-  });
-  dateClearBtn.addEventListener("click", () => {
-    examDateInput.value = "";
-    lsDel(EXAM_KEY);
-    refreshTotals();
-  });
-
   navGallery.addEventListener("click", () => setView("gallery"));
   navList.addEventListener("click", () => setView("list"));
   navRev.addEventListener("click", () => {
-    if (currentView === "gallery") {
-      openDrawer("rev", false);
-    } else {
-      document.querySelector('.ref-tabs .ref-tab[data-tab="rev"]').click();
-      document.getElementById("refSection").scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth" });
-    }
+    if (currentView === "gallery") openDrawer("rev", false);
+    else { document.querySelector('.ref-tabs .ref-tab[data-tab="rev"]').click(); document.getElementById("refSection").scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth" }); }
   });
   navSup.addEventListener("click", () => {
-    if (currentView === "gallery") {
-      openDrawer("sup", false);
-    } else {
-      document.querySelector('.ref-tabs .ref-tab[data-tab="sup"]').click();
-      document.getElementById("refSection").scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth" });
-    }
+    if (currentView === "gallery") openDrawer("sup", false);
+    else { document.querySelector('.ref-tabs .ref-tab[data-tab="sup"]').click(); document.getElementById("refSection").scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth" }); }
   });
   navSearch.addEventListener("click", () => {
-    if (currentView === "list") {
-      window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? "auto" : "smooth" });
-      setTimeout(() => listSearchInput.focus(), 120);
-    } else {
-      openDrawer(drawerTab, true);
-    }
+    if (currentView === "list") { window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? "auto" : "smooth" }); setTimeout(() => listSearchInput.focus(), 120); }
+    else openDrawer(drawerTab, true);
   });
-  navDate.addEventListener("click", (e) => {
-    e.stopPropagation();
-    closeDrawer();
-    datePopover.classList.toggle("open");
+
+  const bmModal = document.getElementById("backupModal"), bmFile = document.getElementById("bmFileInput"), bmErr = document.getElementById("bmErr"), bmPrev = document.getElementById("bmPreview"), bmSum = document.getElementById("bmSummary"), idxToast = document.getElementById("idxToast");
+  let bmPending = null, tmr = null;
+  function showT(m) { idxToast.textContent = m; idxToast.classList.add("show"); clearTimeout(tmr); tmr = setTimeout(() => idxToast.classList.remove("show"), 2000); }
+  document.querySelectorAll("[data-open-backup]").forEach(btn => btn.addEventListener("click", () => { closeDrawer(); bmErr.textContent=""; bmPrev.classList.remove("show"); bmFile.value=""; bmPending=null; bmModal.classList.add("open"); }));
+  document.getElementById("bmClose").addEventListener("click", () => bmModal.classList.remove("open"));
+  bmModal.addEventListener("click", e => { if (e.target === bmModal) bmModal.classList.remove("open"); });
+  document.getElementById("bmExportBtn").addEventListener("click", () => {
+    const data = {}; ALLOWED_BACKUP_KEYS.forEach(k => { const v = lsGet(k); if (v !== null) data[k] = v; });
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ schemaVersion: 1, app: "warm-folio", exportedAt: new Date().toISOString(), data }, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a"); a.href = url; a.download = `warm-folio-progress-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showT("已下载进度 JSON");
   });
-  document.addEventListener("click", (e) => {
-    if (datePopover.classList.contains("open") && !datePopover.contains(e.target) && e.target !== navDate) {
-      datePopover.classList.remove("open");
-    }
+  bmFile.addEventListener("change", () => {
+    const f = bmFile.files && bmFile.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const o = JSON.parse(String(r.result || ""));
+        if (!o || !o.data || typeof o.data !== "object") throw new Error("缺少 data 对象");
+        if (o.app && o.app !== "warm-folio") throw new Error("非 Warm Folio 备份文件");
+        const clean = {}; let chC = 0, ansC = 0;
+        Object.keys(o.data).forEach(k => { if (!ALLOWED_BACKUP_KEYS.has(k)) return; clean[k] = typeof o.data[k]==="string"?o.data[k]:JSON.stringify(o.data[k]); if (k.startsWith("warmfolio_qb_ch")) { chC++; try { ansC += Object.keys(JSON.parse(clean[k]).answers||{}).length; } catch(e){} } });
+        if (!Object.keys(clean).length) throw new Error("未检测到 warmfolio_* 键");
+        bmPending = clean; bmSum.textContent = `检测到 ${chC} 章、共 ${ansC} 条作答`; bmPrev.classList.add("show"); bmErr.textContent = "";
+      } catch (err) { bmErr.textContent = "校验失败：" + err.message; }
+    };
+    r.readAsText(f, "utf-8");
   });
+  document.getElementById("bmConfirmBtn").addEventListener("click", () => {
+    if (!bmPending) return;
+    const mode = document.querySelector('input[name="bmMode"]:checked').value;
+    if (mode === "overwrite") { ALLOWED_BACKUP_KEYS.forEach(k => lsDel(k)); Object.entries(bmPending).forEach(([k, v]) => lsSet(k, v)); }
+    else Object.entries(bmPending).forEach(([k, v]) => {
+      if (k.startsWith("warmfolio_qb_ch")) { let cur = { answers: {}, flagged: {} }; try { cur = JSON.parse(lsGet(k) || "null") || cur; } catch(e){} try { const inc = JSON.parse(v); lsSet(k, JSON.stringify({ answers: Object.assign({}, cur.answers, inc.answers || {}), flagged: Object.assign({}, cur.flagged, inc.flagged || {}) })); } catch(e){} }
+      else if (k === META_KEY) { const cur = readMistakeMeta(); try { const inc = JSON.parse(v); const items = Object.assign({}, cur.items); Object.entries(inc.items || {}).forEach(([mk, mv]) => { if (!items[mk] || (mv.lastTs || 0) >= (items[mk].lastTs || 0)) items[mk] = mv; }); lsSet(META_KEY, JSON.stringify({ version: 1, items })); } catch(e){} }
+      else lsSet(k, v);
+    });
+    bmModal.classList.remove("open"); refreshTotals(); if (activeIdx >= 0) updateInfoPanel(activeIdx, true); if (currentView === "list") renderListView(); showT("导入完成");
+  });
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  }
 
   // Resize & tab return progress sync
   window.addEventListener("resize", () => {

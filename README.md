@@ -19,13 +19,23 @@ A zero-dependency, offline-first static study-note & question-bank template with
   - Switch cleanly between **Notes (精讲笔记)** and **Question Bank (全量题库)**.
   - `ch01.html` showcases a tree mindmap, formula modal popups, mask-recall toggle (`遮盖公式自测`), and a fixed-axis interactive SVG growth sandbox.
   - Supports single-choice, multi-choice (dynamic option count), true/false, short-answer, and calculation questions with review flagging and quiz/memorize modes.
-- **Zero external dependencies / 零外部依赖**：no CDN, no web fonts, no bundler — works offline via `file://` or directly on GitHub Pages.
+- **Zero external dependencies & PWA / 零外部依赖与离线 PWA**：no CDN, no web fonts, no bundler — works offline via `file://` or installable as a standalone PWA on GitHub Pages (`/warm-folio/` subpath ready).
+- **Mistake archive (`mistakes.html`) / 跨章错题本**：aggregates wrong & flagged questions across chapters with 2-consecutive-correct auto-mastery (`warmfolio_mistake_meta_v1`), filtering, search, keyboard shortcuts, and JSON progress export/import.
+- **Mock exam & drill (`exam.html`) / 模拟考与变式练习**：timed exam mode with draft recovery (`warmfolio_exam_draft_v1`), print blank/full sheet, history (`warmfolio_exam_history_v1`), and 5 generic randomized math generators (`warmfolio_drill_stats_v1`).
 
 ## Directory Structure / 目录结构
 
 ```text
 warm-folio/
 ├── index.html                    # Dual-view 3D gallery & list home
+├── mistakes.html                 # Cross-chapter mistake archive (built by script)
+├── exam.html                     # Timed mock exam & 5 generic math drills
+├── manifest.json                 # PWA manifest (relative ./ scope)
+├── sw.js                         # Service Worker (warmfolio-v1, ignoreSearch)
+├── icons/
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   └── apple-touch-icon-180.png
 ├── chapters/
 │   ├── ch01.html                 # Full showcase demo chapter
 │   └── ch02.html .. ch05.html    # Lightweight interactive demo chapters
@@ -34,6 +44,9 @@ warm-folio/
 ├── scripts/
 │   ├── parse_qb.py               # Parse Markdown question banks -> JSON
 │   ├── inject_qb.py              # Inject dual-tab offline QB engine into HTML
+│   ├── build_mistakes.py         # Build offline mistakes.html
+│   ├── build_exam.py             # Build offline exam.html
+│   ├── add_qb_ux.py              # Idempotent keyboard shortcut enhancer
 │   ├── add_signature.py          # Idempotent author meta & colophon injector
 │   └── add_back_link.py          # Idempotent topbar back-to-index link injector
 ├── sample_data/
@@ -72,12 +85,12 @@ warm-folio/
    ```
 4. **Update `index.html`**: edit the `DATA` object (`chapters`, `revisions`, `supplements`) to match your own chapters, storage keys, and links.
 
-## Preview on GitHub Pages / 预览
+## Preview on GitHub Pages / 预览与 PWA 安装
 
 1. Push this folder to a GitHub repository.
 2. Go to **Settings → Pages → Build and deployment**.
 3. Choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
-4. Open the generated URL to preview the 3D gallery, chapter switching, and `localStorage` progress sync.
+4. Open the generated URL (`https://<user>.github.io/warm-folio/`). On Chrome/Edge desktop click the **Install** icon in the address bar; on iOS Safari tap **Share → Add to Home Screen** (`apple-touch-icon-180.png`). Service Worker (`sw.js`, cache `warmfolio-v1`) runs only under `https:` / `localhost` / `127.0.0.1` so `file://` stays error-free.
 
 ## License
 
